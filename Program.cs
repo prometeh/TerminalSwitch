@@ -129,20 +129,38 @@ internal class Run
 
     private void CalculateTickets(int numOfTickets)
     {
-        int ticketPrice = 120;
+        int ticketPrice;
         int totalCost = 0;
         int attendees = 0;
+        if (numOfTickets <= 0)
+        {
+            Console.WriteLine(
+                "Invalid numer!\nPlease enter a digit number representing number of people, like 2"
+            );
+            pressEnter();
+            this.State = MenuState.CalculateMultipleTickets;
+            return;
+        }
         do
         {
+            TOP:
             Console.WriteLine("How old are you?");
             Console.Write("Your age: ");
             var input = Console.ReadLine();
             int age = int.TryParse(input, out int result) ? result : 0;
-            if (age > 100 || age < 5)
+            if (age <= 0)
+            {
+                Console.WriteLine(
+                    "Invalid age!\nPlease enter a digit number representing age, like 25"
+                );
+                ticketPrice = 0;
+                goto TOP;
+            }
+            else if (age > 100 || age < 5)
             {
                 ticketPrice = 0;
             }
-            if (age < 20)
+            else if (age < 20)
             {
                 ticketPrice = 60;
             }
@@ -150,6 +168,8 @@ internal class Run
             {
                 ticketPrice = 90;
             }
+            else
+                ticketPrice = 120;
 
             attendees++;
             totalCost += ticketPrice;
