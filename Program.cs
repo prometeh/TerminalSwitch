@@ -52,6 +52,11 @@ internal class Run
                 CalculateTickets(numOfAtendees);
                 break;
             }
+            case MenuState.Show10Times:
+            {
+                Show10Times();
+                break;
+            }
 
             default:
             {
@@ -66,6 +71,7 @@ internal class Run
     {
         Console.WriteLine("Main menu:");
         Console.WriteLine("1. Purchase Movie Ticket!");
+        Console.WriteLine("2. Ten Parrots");
         Console.WriteLine("0. Quit.");
         HandleInput(Console.ReadLine());
     }
@@ -77,6 +83,36 @@ internal class Run
         Console.WriteLine("2. Group ticket");
         Console.WriteLine("0. Main menu");
         HandleInput(Console.ReadLine());
+    }
+
+    private void Show10Times()
+    {
+        Console.WriteLine("There are 10 parrots sitting on a branch!");
+        Console.WriteLine("Say something and hear it 10 times!");
+        var input = Console.ReadLine();
+        if (input is null || input.Trim() == string.Empty)
+        {
+            Console.WriteLine("You need to say something or nothing will happen!");
+            pressEnter();
+        }
+        else
+        {
+            foreach (int num in Enumerable.Range(1, 10))
+            {
+                if (num != 10)
+                {
+                    Console.Write($"{input}, ");
+                }
+                else
+                {
+                    Console.Write($"{input}!");
+                }
+            }
+            Console.WriteLine("\n");
+            Console.WriteLine("Parrots have spoken!");
+            pressEnter();
+            this.State = MenuState.ShowMain;
+        }
     }
 
     private void HandleInput(string? input)
@@ -110,6 +146,10 @@ internal class Run
                 if (this.State == MenuState.ShowTicketMaster)
                 {
                     this.State = MenuState.CalculateMultipleTickets;
+                }
+                else if (this.State == MenuState.ShowMain)
+                {
+                    this.State = MenuState.Show10Times;
                 }
                 break;
             case null:
@@ -196,5 +236,6 @@ public enum MenuState
     ShowTicketMaster,
     CalculateSingleTicket,
     CalculateMultipleTickets,
+    Show10Times,
     Quit,
 }
