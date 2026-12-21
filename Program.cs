@@ -15,7 +15,7 @@ internal class Program
 internal class Run
 {
     private const string welcomeMsg =
-        "Welcome to the Second Assingment.\nSelect the number to choose funtionality:\n";
+        "Welcome to the Second Assingment.\nSelect the number to choose funtionality or follow instructions:\n";
     private MenuState state = MenuState.ShowMain;
 
     public MenuState State
@@ -28,13 +28,37 @@ internal class Run
     {
         Console.Clear();
         Console.WriteLine(welcomeMsg);
-        if (this.State == MenuState.ShowMain)
+        switch (this.State)
         {
-            ShowMainMenu();
-        }
-        else if (this.State == MenuState.ShowTicketMaster)
-        {
-            ShowTicketMenu();
+            case MenuState.ShowMain:
+            {
+                ShowMainMenu();
+                break;
+            }
+            case MenuState.ShowTicketMaster:
+            {
+                ShowTicketMenu();
+                break;
+            }
+            case MenuState.CalculateSingleTicket:
+            {
+                CalculateTickets(1);
+                break;
+            }
+            case MenuState.CalculateMultipleTickets:
+            {
+                Console.WriteLine("How many are attending?");
+                int numOfAtendees = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
+                CalculateTickets(numOfAtendees);
+                break;
+            }
+
+            default:
+            {
+                Console.WriteLine("Unexpected behavior occured! Please contact support!");
+                this.State = MenuState.Quit;
+                break;
+            }
         }
     }
 
@@ -48,9 +72,10 @@ internal class Run
 
     private void ShowTicketMenu()
     {
-        Console.WriteLine("1. Single ticket:");
-        Console.WriteLine("2. Group ticket:");
-        Console.WriteLine("0. Main menu:");
+        Console.WriteLine("Ticket menu:\nSelect the right option to buy a cinema ticket:");
+        Console.WriteLine("1. Single ticket");
+        Console.WriteLine("2. Group ticket");
+        Console.WriteLine("0. Main menu");
         HandleInput(Console.ReadLine());
     }
 
@@ -75,22 +100,73 @@ internal class Run
                 {
                     this.State = MenuState.ShowTicketMaster;
                 }
+                else if (this.State == MenuState.ShowTicketMaster)
+                {
+                    this.State = MenuState.CalculateSingleTicket;
+                }
 
                 break;
-
+            case "2":
+                if (this.State == MenuState.ShowTicketMaster)
+                {
+                    this.State = MenuState.CalculateMultipleTickets;
+                }
+                break;
             case null:
-                Console.WriteLine("Invalid input!\nPress return to try again:");
+                Console.Clear();
+                Console.WriteLine("Need input!\nExiting...");
                 Console.ReadLine();
                 this.State = MenuState.Quit;
-
                 break;
             default:
+                Console.Clear();
                 Console.WriteLine("Invalid input!\nPress return to try again:");
                 Console.ReadLine();
                 this.State = MenuState.ShowMain;
-
                 break;
         }
+    }
+
+    private void CalculateTickets(int numOfTickets)
+    {
+        int ticketPrice = 120;
+        int totalCost = 0;
+        int attendees = 0;
+        do
+        {
+            Console.WriteLine("How old are you?");
+            Console.Write("Your age: ");
+            var input = Console.ReadLine();
+            int age = int.TryParse(input, out int result) ? result : 0;
+            if (age > 100 || age < 5)
+            {
+                ticketPrice = 0;
+            }
+            if (age < 20)
+            {
+                ticketPrice = 60;
+            }
+            else if (age > 64)
+            {
+                ticketPrice = 90;
+            }
+
+            attendees++;
+            totalCost += ticketPrice;
+        } while (numOfTickets > attendees);
+
+        Console.WriteLine(
+            "Price for under 5 and over 100 is free.\nNormal price is 120 SEK, junior 60 SEK and Senior 90 SEK."
+        );
+        Console.WriteLine($"Total cost for {numOfTickets} the attendee(s): {totalCost} SEK.");
+        pressEnter();
+        this.state = MenuState.ShowTicketMaster;
+    }
+
+    private void pressEnter()
+    {
+        Console.WriteLine("Press Enter to continue");
+        Console.ReadLine();
     }
 }
 
@@ -98,5 +174,7 @@ public enum MenuState
 {
     ShowMain,
     ShowTicketMaster,
+    CalculateSingleTicket,
+    CalculateMultipleTickets,
     Quit,
 }
