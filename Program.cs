@@ -54,9 +54,12 @@ internal class Run
             }
             case MenuState.Show10Times:
             {
-                Show10Times();
+                ShowNthTimes(10);
                 break;
             }
+            case MenuState.ThirdPickup:
+                ShowNthWord(3);
+                break;
 
             default:
             {
@@ -71,9 +74,10 @@ internal class Run
     {
         Console.WriteLine("Main menu:");
         Console.WriteLine("1. Purchase Movie Ticket!");
-        Console.WriteLine("2. Ten Parrots");
+        Console.WriteLine("2. Ten Parrots!");
+        Console.WriteLine("3. Third Pickup!");
         Console.WriteLine("0. Quit.");
-        HandleInput(Console.ReadLine());
+        HandleMenuInput(Console.ReadLine());
     }
 
     private void ShowTicketMenu()
@@ -82,10 +86,10 @@ internal class Run
         Console.WriteLine("1. Single ticket");
         Console.WriteLine("2. Group ticket");
         Console.WriteLine("0. Main menu");
-        HandleInput(Console.ReadLine());
+        HandleMenuInput(Console.ReadLine());
     }
 
-    private void Show10Times()
+    private void ShowNthTimes(int n)
     {
         Console.WriteLine("There are 10 parrots sitting on a branch!");
         Console.WriteLine("Say something and hear it 10 times!");
@@ -97,9 +101,9 @@ internal class Run
         }
         else
         {
-            foreach (int num in Enumerable.Range(1, 10))
+            foreach (int num in Enumerable.Range(1, n))
             {
-                if (num != 10)
+                if (num != n)
                 {
                     Console.Write($"{input}, ");
                 }
@@ -115,7 +119,43 @@ internal class Run
         }
     }
 
-    private void HandleInput(string? input)
+    private void ShowNthWord(int n)
+    {
+        Console.WriteLine($"Tell me a sentence with at least {n} words!");
+        Console.WriteLine($"I shall say the word No.{n} again.\n");
+        Console.Write("You say: ");
+        var input = Console.ReadLine();
+        if (input is null || input.Trim() == string.Empty)
+        {
+            Console.WriteLine("You need to say something or nothing will happen!");
+            pressEnter();
+        }
+        else
+        {
+            List<string> words = new List<string>();
+            foreach (string word in input.Split(" ").ToList())
+            {
+                if (word.Trim() != string.Empty)
+                {
+                    words.Add(word);
+                }
+            }
+            if (words.Count() < n)
+            {
+                Console.WriteLine($"You need to say something with at least {n} word(s)!");
+                pressEnter();
+            }
+            else
+            {
+                var nthWord = words[2];
+                Console.WriteLine($"I say: {nthWord}!");
+                pressEnter();
+                this.State = MenuState.ShowMain;
+            }
+        }
+    }
+
+    private void HandleMenuInput(string? input)
     {
         //  TODO: move the ifs to a separate function
         switch (input?.Trim())
@@ -152,6 +192,13 @@ internal class Run
                     this.State = MenuState.Show10Times;
                 }
                 break;
+            case "3":
+                if (this.State == MenuState.ShowMain)
+                {
+                    this.State = MenuState.ThirdPickup;
+                }
+                break;
+
             case null:
                 Console.Clear();
                 Console.WriteLine("Need input!\nExiting...");
@@ -237,5 +284,6 @@ public enum MenuState
     CalculateSingleTicket,
     CalculateMultipleTickets,
     Show10Times,
+    ThirdPickup,
     Quit,
 }
